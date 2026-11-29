@@ -167,3 +167,43 @@ body:not(.ready) .word{opacity:0;transform:translateY(90px)}
 .giant{font-size:clamp(56px,18.5vw,300px);font-weight:800;letter-spacing:-.06em;line-height:.9;margin:0 0 36px;white-space:nowrap}
 .giant .ltr{color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--ink) 38%,transparent)}
 .foot p{margin:20px 0 0}
+/* ---- plain-HTML version additions ---- */
+[hidden]{display:none!important}
+.logo-mark{display:block}
+.mani .mw b{font-weight:inherit}
+
+/* ---- pull cord ---- */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.sr-only:focus{position:fixed;top:14px;right:130px;width:auto;height:auto;margin:0;padding:8px 14px;clip:auto;z-index:70}
+header,body.scrolled header{padding-right:120px}
+@media(max-width:700px){header,body.scrolled header{padding-right:84px}}
+.rope-wrap{position:fixed;top:0;right:-58px;width:260px;height:440px;z-index:60;pointer-events:none}
+.rope-wrap canvas{display:block;width:260px;height:440px}
+.rope-grab{position:absolute;left:0;top:0;width:64px;height:64px;border-radius:50%;pointer-events:auto;cursor:grab;touch-action:none}
+.rope-grab:active{cursor:grabbing}
+.rope-hint{position:absolute;left:128px;top:246px;transform:translateX(-50%) rotate(-4deg);font:italic 16px 'Newsreader',serif;color:var(--mute);white-space:nowrap;transition:opacity .6s;animation:bob 2s ease-in-out infinite}
+.rope-hint.gone{opacity:0;animation:none}
+@keyframes bob{50%{translate:0 6px}}
+@media(max-width:700px){.rope-wrap{right:-80px}}
+.spark{position:fixed;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;pointer-events:none;z-index:340;animation:spark .9s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.flash{position:fixed;inset:0;z-index:330;pointer-events:none;animation:flash .8s ease-out forwards}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+.shake main,.shake header{animation:shake .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translate3d(-2px,1px,0)}20%,80%{transform:translate3d(4px,-2px,0)}30%,50%,70%{transform:translate3d(-7px,3px,0)}40%,60%{transform:translate3d(7px,-3px,0)}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:2}
+@media(prefers-reduced-motion:reduce){.shake main,.shake header{animation:none}.rope-hint{animation:none}}
+
+/* ---- custom sparkle cursor (the system cursor is hidden on desktop) ---- */
+@media (hover:hover) and (pointer:fine){html,html *{cursor:none!important}}
+@media (hover:none){.sparkles{display:none}}
+.sparkles{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:390}
+.cursor{top:0;left:0;width:22px;height:22px;margin:-11px 0 0 -11px;border:1.5px solid var(--brand);background:color-mix(in srgb,var(--brand) 8%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--brand) 60%,transparent),inset 0 0 8px color-mix(in srgb,var(--brand) 35%,transparent);z-index:400;mix-blend-mode:normal;opacity:0;transition:scale .28s cubic-bezier(.2,.9,.3,1.4),opacity .3s,border-color .2s,background .2s,box-shadow .3s}
+.cursor.on{opacity:1}
+.cursor.hot{width:22px;height:22px;margin:-11px 0 0 -11px;scale:2.1;border-color:var(--hot);background:color-mix(in srgb,var(--hot) 14%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--hot) 60%,transparent),inset 0 0 10px color-mix(in srgb,var(--hot) 35%,transparent)}
+.cursor.grab{scale:1.6;border-color:var(--hot);background:color-mix(in srgb,var(--hot) 22%,transparent);box-shadow:0 0 26px var(--hot)}
+.cursor.down{scale:.65}.cursor.hot.down,.cursor.grab.down{scale:1.5}
+
+/* headline letters only react to the mouse position, they are never "hovered" (this caused the stray pink ring) */
+.ltr{pointer-events:none}
