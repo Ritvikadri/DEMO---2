@@ -1,18 +1,265 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TextTone – Text to Speech Studio</title>
+<meta name="description" content="TextTone turns any text into natural speech, with AI tools to rewrite, summarize and translate before it speaks.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233de0cf'/%3E%3Cstop offset='1' stop-color='%23ff4f8b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='11' fill='url(%23g)'/%3E%3Cg fill='white'%3E%3Crect x='9' y='9.5' width='22' height='5.5' rx='2.75'/%3E%3Crect x='17.25' y='9.5' width='5.5' height='22' rx='2.75'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Newsreader:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<noscript><style>.loader{display:none}body.loading{overflow:auto}.word,.hero>*{opacity:1!important;transform:none!important}.mw{opacity:1}[data-reveal]{opacity:1;transform:none;filter:none}</style></noscript>
 </head>
 <body class="loading">
-<div id="root"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
-<script src="app.js"></script>
+
+<!-- Logo sprite (used twice below) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="tt-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3de0cf"/><stop offset="1" stop-color="#ff4f8b"/></linearGradient>
+    <symbol id="tt-logo" viewBox="0 0 40 40">
+      <rect width="40" height="40" rx="11" fill="url(#tt-grad)"/>
+      <rect x="9" y="9.5" width="22" height="5.5" rx="2.75" fill="#fff"/>
+      <rect x="17.25" y="9.5" width="5.5" height="22" rx="2.75" fill="#fff"/>
+      <rect x="9.5" y="19" width="4.5" height="8" rx="2.25" fill="#fff" opacity=".85"/>
+      <rect x="26" y="19" width="4.5" height="8" rx="2.25" fill="#fff" opacity=".85"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- Effects layers -->
+<div class="progress"></div>
+<div class="loader" aria-hidden="true">
+  <div class="ld-in">
+    <div class="ld-word"><svg class="logo-mark" width="84" height="84"><use href="#tt-logo"/></svg><span>Text<b>Tone</b></span></div>
+    <div class="ld-bar"><i></i></div>
+    <div class="ld-n">0</div>
+  </div>
+</div>
+<div class="spot"></div>
+<div class="aurora" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
+<canvas class="field" aria-hidden="true"></canvas>
+<canvas class="sparkles" aria-hidden="true"></canvas>
+<div class="cursor" aria-hidden="true"></div>
+
+<header id="top">
+  <a class="logo" href="#top"><svg class="logo-mark" width="38" height="38" role="img" aria-label="TextTone logo"><use href="#tt-logo"/></svg><span>Text<b>Tone</b></span></a>
+  <nav aria-label="Main">
+    <a href="#story">Story</a>
+    <a href="#studio">Studio</a>
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+  </nav>
+  <!-- Visually hidden but keyboard-reachable switch (the visible control is the pull cord) -->
+  <button class="btn sr-only" id="themeBtn" type="button">Switch to light mode</button>
+</header>
+
+<!-- Pull cord: drag the bulb down to switch between dark and light mode -->
+<div class="rope-wrap">
+  <canvas id="rope" width="260" height="440" aria-hidden="true"></canvas>
+  <div class="rope-grab" id="ropeGrab" aria-hidden="true" title="Pull me"></div>
+  <span class="rope-hint" aria-hidden="true">pull me</span>
+</div>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <h1 data-split="letters">Give your words a voice.</h1>
+    <p class="lede">Paste text, shape the sound, and let AI polish it before it speaks. Everything runs right in your browser.</p>
+    <div class="cta">
+      <a class="btn primary mag" href="#studio">Open the studio</a>
+      <button class="btn mag" id="heroSpeak" type="button">Hear it speak</button>
+    </div>
+    <div class="wave" data-bars="56" data-min="25" data-amp="75" data-k="1.7" data-anim aria-hidden="true"></div>
+    <div class="scrollhint" aria-hidden="true"><i></i></div>
+  </section>
+
+  <!-- LANGUAGE RIBBON -->
+  <div class="marquee" aria-hidden="true">
+    <div class="mq" data-repeat="3">Hello ✦ नमस्ते ✦ Bonjour ✦ こんにちは ✦ Hola ✦ Hallo ✦ 안녕하세요 ✦ Ciao ✦ مرحبا ✦ Olá ✦ வணக்கம் ✦ ನಮಸ್ಕಾರ ✦ </div>
+    <div class="mq r" data-repeat="3">ನಮಸ್ಕಾರ ✦ வணக்கம் ✦ Olá ✦ مرحبا ✦ Ciao ✦ 안녕하세요 ✦ Hallo ✦ Hola ✦ こんにちは ✦ Bonjour ✦ नमस्ते ✦ Hello ✦ </div>
+  </div>
+
+  <!-- MANIFESTO (words light up while scrolling) -->
+  <section class="mani">
+    <div class="mpin">
+      <p class="mtext">
+        <span class="mw">Reading</span> <span class="mw">is</span> <span class="mw">slow.</span>
+        <span class="mw hl">Listening</span> <span class="mw">is</span> <span class="mw">effortless.</span>
+        <span class="mw">TextTone</span> <span class="mw">turns</span> <span class="mw">any</span> <span class="mw">text</span> <span class="mw">into</span> <span class="mw">natural</span>
+        <span class="mw hl">speech</span> <span class="mw">and</span> <span class="mw">lets</span> <span class="mw hl">AI</span>
+        <span class="mw">polish</span> <span class="mw">it</span> <span class="mw">for</span> <span class="mw">your</span> <span class="mw">ears.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- SCROLL STORY -->
+  <section class="story" id="story">
+    <div class="pin">
+      <div class="stage">
+        <div class="s-letters" data-scatter aria-hidden="true">Hello, world</div>
+        <div class="s-wave" data-bars="40" data-min="20" data-amp="80" data-k="1.3" aria-hidden="true"></div>
+        <div class="s-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+      <div class="caps">
+        <div class="cap"><h3>Your words</h3><p>Everything starts as plain text.</p></div>
+        <div class="cap"><h3>Broken into sounds</h3><p>Text is split into sentences, words and sounds.</p></div>
+        <div class="cap"><h3>Shaped by a voice</h3><p>Voice, speed and pitch give every sound its character.</p></div>
+        <div class="cap"><h3>Spoken</h3><p>The sound plays while each word lights up as it is said.</p></div>
+      </div>
+      <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <!-- STUDIO -->
+  <div class="sec-h" id="studio" data-reveal>
+    <h2>The studio</h2>
+    <p>Write on the left, tune the voice on the right. Ctrl+Enter plays and pauses, Esc stops.</p>
+  </div>
+  <section class="wrap">
+    <div class="col" data-reveal="left">
+      <div class="card" id="textCard">
+        <textarea id="text" placeholder="Type, paste, or drop a .txt file here" aria-label="Text to speak"></textarea>
+        <div class="row">
+          <span class="mute" id="stats"></span><span class="sp"></span>
+          <input type="file" id="fileInput" accept=".txt,.md" hidden>
+          <button class="btn" id="openFile" type="button">Open file</button>
+          <button class="btn" id="pasteBtn" type="button">Paste</button>
+          <button class="btn" id="copyBtn" type="button">Copy</button>
+          <button class="btn" id="clearBtn" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div class="card player" id="player">
+        <button class="disc mag" id="playBtn" type="button" aria-label="Play">▶</button>
+        <button class="btn" id="prevBtn" type="button">Prev</button>
+        <button class="btn" id="nextBtn" type="button">Next</button>
+        <button class="btn" id="stopBtn" type="button">Stop</button>
+        <canvas class="viz" width="640" height="64" aria-hidden="true"></canvas>
+        <a class="btn primary" id="dlLink" href="#" download="texttone.mp3" hidden>Download MP3</a>
+      </div>
+
+      <div class="err" id="err" role="alert" hidden></div>
+      <div class="card" id="readerCard" hidden><div class="reader" id="reader"></div></div>
+    </div>
+
+    <div class="card" data-reveal="right" style="align-self:start">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="voice" aria-selected="true" type="button">Voice</button>
+        <button class="tab" role="tab" data-tab="ai" aria-selected="false" type="button">AI tools</button>
+        <button class="tab" role="tab" data-tab="history" aria-selected="false" type="button">History</button>
+        <button class="tab" role="tab" data-tab="settings" aria-selected="false" type="button">Settings</button>
+      </div>
+
+      <!-- Voice -->
+      <div class="panel" data-panel="voice">
+        <label for="engine">Voice engine</label>
+        <select id="engine">
+          <option value="browser">Browser voices (free, offline)</option>
+          <option value="openai">OpenAI voices (downloadable MP3)</option>
+        </select>
+        <div id="browserVoices">
+          <label for="langSel">Language</label>
+          <select id="langSel"><option value="all">All languages</option></select>
+          <label for="voiceSel">Voice</label>
+          <select id="voiceSel"></select>
+        </div>
+        <div id="oaiWrap" hidden>
+          <label for="oaiVoice">OpenAI voice</label>
+          <select id="oaiVoice">
+            <option>alloy</option><option>ash</option><option selected>coral</option><option>echo</option><option>fable</option>
+            <option>nova</option><option>onyx</option><option>sage</option><option>shimmer</option>
+          </select>
+        </div>
+        <label for="rate">Speed: <span id="rateV">1.00x</span></label>
+        <input type="range" id="rate" min=".5" max="2" step=".05" value="1">
+        <label for="pitch">Pitch: <span id="pitchV">1.00</span></label>
+        <input type="range" id="pitch" min=".5" max="2" step=".05" value="1">
+        <label for="volume">Volume: <span id="volumeV">100%</span></label>
+        <input type="range" id="volume" min="0" max="1" step=".05" value="1">
+        <label>Presets</label>
+        <div class="chips">
+          <button class="chip" data-rate="1" data-pitch="1" type="button">Natural</button>
+          <button class="chip" data-rate=".75" data-pitch="1" type="button">Slow reading</button>
+          <button class="chip" data-rate="1.6" data-pitch="1" type="button">Fast skim</button>
+          <button class="chip" data-rate=".9" data-pitch=".6" type="button">Deep</button>
+          <button class="chip" data-rate="1.1" data-pitch="1.5" type="button">Bright</button>
+        </div>
+      </div>
+
+      <!-- AI tools -->
+      <div class="panel" data-panel="ai" hidden>
+        <div class="chips">
+          <button class="chip" data-ai="Summarize the following text in a few clear sentences." type="button">Summarize</button>
+          <button class="chip" data-ai="Rewrite the following text in simple, easy-to-understand language." type="button">Simplify</button>
+          <button class="chip" data-ai="Fix grammar, spelling and punctuation. Keep the meaning and tone." type="button">Fix grammar</button>
+          <button class="chip" data-ai="Rewrite the following text so it sounds natural when spoken aloud." type="button">Conversational</button>
+          <button class="chip" data-ai="Rewrite the following text for text-to-speech: expand abbreviations, write numbers and symbols as words, remove markdown and URLs." type="button">Prep for speech</button>
+        </div>
+        <label for="target">Translate</label>
+        <div class="row"><input type="text" id="target" value="Hindi" style="flex:1"><button class="btn" id="translateBtn" type="button">Translate</button></div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="detectBtn" type="button">Detect language and pick voice</button></div>
+        <p class="mute" id="aiBusy" hidden>Working…</p>
+        <div id="aiResult" hidden>
+          <div class="out" id="aiOut"></div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn primary" id="useBtn" type="button">Use as text</button>
+            <button class="btn" id="useSpeakBtn" type="button">Use and speak</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="panel" data-panel="history" hidden>
+        <p class="mute" id="histEmpty">Texts you play will show up here.</p>
+        <div id="histList"></div>
+        <button class="btn" id="clearHist" type="button" style="margin-top:10px" hidden>Clear history</button>
+      </div>
+
+      <!-- Settings -->
+      <div class="panel" data-panel="settings" hidden>
+        <label for="geminiKey">Gemini API key (for AI tools)</label>
+        <input type="password" id="geminiKey" placeholder="From aistudio.google.com" autocomplete="off">
+        <label for="geminiModel">Gemini model</label>
+        <input type="text" id="geminiModel" value="gemini-2.5-flash">
+        <label for="openaiKey">OpenAI API key (for cloud voices)</label>
+        <input type="password" id="openaiKey" placeholder="sk-..." autocomplete="off">
+        <p class="mute">Keys are stored only in this browser. For a public site, move these calls to a backend (Flask or FastAPI) so keys stay secret.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES (scrolls sideways) -->
+  <section class="hs" id="features">
+    <div class="hpin">
+      <div class="htrack">
+        <div class="hintro"><h2>Everything in one place</h2><p class="mute">Keep scrolling to see what is inside.</p></div>
+        <div class="card hcard"><b class="glyph" aria-hidden="true">♪</b><div class="ico">♪</div><h3>Voices in every language</h3><p>Use every voice your device has, or switch to OpenAI voices for studio quality.</p></div>
+        <div class="card hcard"><b class="glyph" aria-hidden="true">✦</b><div class="ico">✦</div><h3>Live word highlighting</h3><p>Follow along as each sentence and word lights up while it is read.</p></div>
+        <div class="card hcard"><b class="glyph" aria-hidden="true">ϟ</b><div class="ico">ϟ</div><h3>AI rewrite tools</h3><p>Summarize, simplify, fix grammar or prepare text so it sounds right aloud.</p></div>
+        <div class="card hcard"><b class="glyph" aria-hidden="true">⇄</b><div class="ico">⇄</div><h3>Translate and auto-match</h3><p>Translate to any language and let AI pick a voice that fits.</p></div>
+        <div class="card hcard"><b class="glyph" aria-hidden="true">↓</b><div class="ico">↓</div><h3>Download as MP3</h3><p>Save cloud-voice audio to share or use in videos.</p></div>
+        <div class="card hcard"><b class="glyph" aria-hidden="true">◎</b><div class="ico">◎</div><h3>Private by default</h3><p>Your text, history and keys stay in your own browser.</p></div>
+      </div>
+      <div class="hbar"><i></i></div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS (stacking cards) -->
+  <section class="stack" id="how">
+    <div class="sec-h" data-reveal><h2>How it works</h2></div>
+    <div class="scard" style="--i:0;--c:var(--brand)"><div class="card"><span class="big-n" aria-hidden="true">1</span><h3>Write</h3><p>Type, paste, or drop a text file into the studio.</p></div></div>
+    <div class="scard" style="--i:1;--c:var(--vio)"><div class="card"><span class="big-n" aria-hidden="true">2</span><h3>Shape</h3><p>Pick a voice, set speed and pitch, or let AI polish the text.</p></div></div>
+    <div class="scard" style="--i:2;--c:var(--hot)"><div class="card"><span class="big-n" aria-hidden="true">3</span><h3>Listen</h3><p>Press play, follow the highlights, and download if you want the file.</p></div></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="giant" data-split="chars">TextTone</div>
+  <a class="btn primary mag" href="#top">Back to the top</a>
+  <p class="mute">Built with HTML, CSS and JavaScript.</p>
+</footer>
+
+<script src="script.js"></script>
 </body>
 </html>
